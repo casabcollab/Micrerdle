@@ -71,6 +71,8 @@ body {
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 28px 48px;
 }
+/* Christmas: snow falling over the title screen (drawn by the title script; never catches clicks) */
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ----------  this is the title screen ---------- */
@@ -112,26 +114,6 @@ body {
 .authors svg { width: 24px; height: 24px; display: block; image-rendering: pixelated; }
 @media (max-width: 720px) { .authors { position: static; align-self: flex-end; margin-top: -6px; } }
 
-/* ---------- Title screen promos: spoof online-sale ads ----------
-   Wide screens: one on each side of the title. Narrow screens: side by side under the Archive button.
-   The ad colours are fixed (bright yellow, red, coupon cream) so they pop in light and dark mode. */
-.promos { display: contents; }
-.promo { font-family: var(--font-pixel-small); text-align: center; line-height: 1.35; }
-.promo-sale { --ad-red: #D7263D; --ad-yellow: #FFE14D;
-  background: var(--ad-red); color: var(--ad-yellow); padding: 14px 14px 16px; transform: rotate(-5deg);
-  box-shadow: 0 0 0 3px var(--ad-yellow), 0 0 0 6px var(--ad-red), 8px 10px 0 4px var(--ink); }
-.promo-sale .ad-stars { display: block; font-size: 12px; letter-spacing: .35em; color: #FFFFFF; }
-.promo-sale .ad-head { display: block; font-family: var(--font-pixel); font-size: 13px; line-height: 1.6; margin-top: 8px; text-transform: uppercase;
-  text-shadow: 2px 2px 0 #7A0F1E; }
-.promo-sale .ad-head em { font-style: normal; color: #FFFFFF; }
-.promo-coupon { --ad-cream: #FFF8DC; --ad-ink: #1E3A8A; --ad-red: #D7263D;
-  position: relative; background: var(--ad-cream); color: var(--ad-ink); padding: 16px 14px 14px; transform: rotate(4deg);
-  outline: 3px dashed var(--ad-ink); outline-offset: -9px; box-shadow: 8px 10px 0 0 var(--ink); }
-.promo-coupon .ad-scissors { position: absolute; top: -13px; left: 14px; font-size: 18px; line-height: 1; background: var(--ad-cream); padding: 0 3px; color: var(--ad-ink); }
-.promo-coupon .ad-small { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
-.promo-coupon .ad-fine { display: block; margin-top: 8px; font-family: var(--font-display); font-size: 8.5px; line-height: 1.3; letter-spacing: 0; opacity: .75; }
-.promo-coupon .ad-code { display: inline-block; margin: 8px 0; padding: 6px 12px 7px; font-family: var(--font-pixel); font-size: 18px; letter-spacing: .08em;
-  color: #FFFFFF; background: var(--ad-red); box-shadow: 0 0 0 2px var(--ad-cream), 0 0 0 4px var(--ad-red); }
 /* In-game ad for cases with a minigame at the end (set minigame: true in the case file) */
 .game-ad { --ad-red: #D7263D; --ad-yellow: #FFE14D;
   margin: 14px auto 18px; max-width: 340px; font-family: var(--font-pixel-small); text-align: center; line-height: 1.4;
@@ -141,18 +123,6 @@ body {
 .game-ad .ad-head { display: block; font-family: var(--font-pixel); font-size: 12px; line-height: 1.6; text-transform: uppercase; text-shadow: 2px 2px 0 #7A0F1E; }
 .game-ad .ad-head em { font-style: normal; color: #FFFFFF; }
 .game-ad .ad-sub { display: block; font-size: 11px; color: #FFFFFF; margin-top: 2px; }
-@media (min-width: 1180px) {
-  .promo { position: absolute; top: 42%; width: 210px; }
-  .promo-sale { right: calc(100% + 40px); }
-  .promo-coupon { left: calc(100% + 40px); }
-}
-@media (max-width: 1179px) {
-  .promos { display: flex; gap: 22px; justify-content: center; align-items: center; flex-wrap: wrap; padding: 8px 6px 4px; }
-  .promo { width: min(200px, 44vw); }
-  .promo-sale .ad-head { font-size: 11px; }
-  .promo-coupon .ad-code { font-size: 15px; }
-  .promo-sale, .promo-coupon { padding-inline: 10px; }
-}
 @media (max-width: 480px) { .play-btn { font-size: 12px; } }
 
 /* ---------- Game screen (ported from Generdle, simplified) ---------- */
@@ -316,8 +286,27 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
 .arch-stat.going { background: var(--near); color: var(--on-near); }
 .arch-stat.new { box-shadow: inset 0 0 0 2px var(--line); color: var(--muted); }
 .foot-btns { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.title-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* ---------- Stats ---------- */
+.stats { gap: 18px; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.stat-box { background: var(--surface); padding: 14px 6px 12px; text-align: center; display: flex; flex-direction: column; gap: 6px;
+  --bx: var(--line); box-shadow: 0 -3px 0 0 var(--bx), 0 3px 0 0 var(--bx), -3px 0 0 0 var(--bx), 3px 0 0 0 var(--bx), 5px 5px 0 0 var(--px-shadow); }
+.stat-num { font-family: var(--font-pixel); font-size: 20px; color: var(--stain); line-height: 1.2; }
+.stat-lbl { font-family: var(--font-pixel-small); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); line-height: 1.3; }
+.dist-head { margin: 4px 0 0; font-family: var(--font-pixel-small); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.dist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.dist li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: center; }
+.dist .d-n { font-family: var(--font-pixel-small); font-size: 12px; color: var(--muted); text-align: right; }
+.dist .d-bar { font-family: var(--font-pixel-small); font-size: 12px; color: var(--on-tile); background: var(--miss); padding: 3px 7px; text-align: right; min-width: 24px; justify-self: start; }
+.dist .d-bar.won { background: var(--hit); }
+.dist .d-bar.now { outline: 3px solid var(--stain); outline-offset: 1px; }
+.stats-note { margin: 0; font-family: var(--font-display); font-size: 13px; color: var(--muted); }
+@media (max-width: 420px) { .stat-num { font-size: 16px; } .stat-lbl { font-size: 9px; } }
 </style>
 
+<canvas id="snow" aria-hidden="true" hidden></canvas>
 <section class="title" id="titleScreen">
   <h1 class="sr-only">Micrerdle</h1>
   <canvas class="logo-canvas" id="logoCanvas" width="168" height="40" role="img" aria-label="Micrerdle logo"></canvas>
@@ -327,20 +316,7 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
   </div>
   <button class="play-btn" id="playBtn" type="button">Play today's round</button>
   <p class="case-line" id="caseLine">Case #001</p>
-  <button class="arch-btn" id="archiveBtn" type="button">Archive</button>
-  <div class="promos">
-    <aside class="promo promo-sale" aria-label="Made with Step studying in mind">
-      <span class="ad-stars" aria-hidden="true">★★★</span>
-      <span class="ad-head">Made With <em>Step</em> Studying in Mind!!</span>
-    </aside>
-    <aside class="promo promo-coupon" aria-label="Use code MRSA for 30% at select locations. Some restrictions apply.">
-      <span class="ad-scissors" aria-hidden="true">✂</span>
-      <span class="ad-small">Use Code</span>
-      <span class="ad-code">'MRSA'</span>
-      <span class="ad-small">for 30% at Select Locations.*</span>
-      <span class="ad-fine">*Some restrictions apply. See store for details. Not valid with any other offer.</span>
-    </aside>
-  </div>
+  <div class="title-btns"><button class="arch-btn" id="archiveBtn" type="button">Archive</button><button class="arch-btn" id="statsBtn" type="button">Stats</button></div>
   <details class="howto info">
     <summary>Click here for more info</summary>
     <p>Micrerdle is made by a team of med students. It's primarily a fun, Step 1–relevant study tool, although it can be used by students and providers in any field! The cases, hints and music were made by our team. Some of the art is original, and some is made with the help of generative AI.</p>
@@ -364,6 +340,17 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
   </div>
   <p class="arch-sub">Every case so far. Your results are saved on this device.</p>
   <ol class="arch-list" id="archiveList"></ol>
+</section>
+
+<section class="wrap stats" id="statsScreen" hidden>
+  <div class="arch-head">
+    <button class="sound-btn" id="statsBack" type="button">← Back</button>
+    <h2>Stats</h2>
+  </div>
+  <div class="stat-grid" id="statGrid"></div>
+  <p class="dist-head">Solved on hint</p>
+  <ol class="dist" id="statDist"></ol>
+  <p class="stats-note">Saved on this device. Archive cases count too.</p>
 </section>
 
 <div id="scope" hidden>
@@ -419,7 +406,7 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
 
   <footer>
     <span>Made by students. For education only.</span>
-    <span class="foot-btns"><button class="btn-ghost" id="archiveBtnGame" type="button">Archive</button><button class="btn-ghost" id="resetBtn" type="button">Replay case</button></span>
+    <span class="foot-btns"><button class="btn-ghost" id="statsBtnGame" type="button">Stats</button><button class="btn-ghost" id="archiveBtnGame" type="button">Archive</button><button class="btn-ghost" id="resetBtn" type="button">Replay case</button></span>
   </footer>
 </div>
 
@@ -457,7 +444,14 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
     const oval = (cx, cy, rx, ry, c) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x * x) / (rx * rx) + (y * y) / (ry * ry) <= 1.02) px(cx + x, cy + y, c); };
     return { g, W, H, px, oval, clear: () => g.clearRect(0, 0, W, H) };
   }
+  // ---------- CHRISTMAS ----------
+  // true: snow on the logo, a string of lights under it, and snow falling on the title screen.
+  // After the holidays, set this to false and everything goes back to normal.
+  const CHRISTMAS = true;
   const logoCv = $("logoCanvas"), sceneCv = $("sceneCanvas");
+  if (CHRISTMAS) logoCv.height = 50;                                      // 10 extra rows under the word for the lights
+  const MINI = CHRISTMAS ? { y: 4, h: 33 } : { y: 1, h: 22 };             // the game's small logo: where its crop starts above the letters, and how tall it is
+  const miniCv = $("miniLogo"); if (miniCv) miniCv.height = MINI.h;
   const LP = makePainter(logoCv), SP = makePainter(sceneCv);
 
   // Seeded random so the culture looks the same on every load
@@ -526,16 +520,68 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
         block(x0 + rx * LS, LETTER_TOP + ry * LS, lit ? flash : ink);
       }));
     });
+    if (CHRISTMAS) drawXmas(P, withPhage);
     if (withPhage) drawPhage(P, phage);
+  }
+
+  // Snow on top of every letter (a lumpy drift on the tops, a thin line on inner ledges like the E's bars)
+  // and a string of lights swagging under the word. Fixed pattern, so it looks the same on every load.
+  const SNOW = { hi: "#FFFFFF", mid: "#EEF4FA", shade: "#C9D8E8" };
+  const BULBS = ["#E53935", "#2E9D4F", "#F6C343", "#2F6FDB"];   // red, green, gold, blue, repeating
+  const WIRE = "#1F5C3A", SOCKET = "#14402A";
+  const lump = (i, k) => ((i * 7 + k * 13) % 5);                 // a fixed bumpy pattern for the drifts
+  const wordEnd = letterX[WORD.length - 1] + GLYPHS[WORD[WORD.length - 1]][0].length * LS;
+  // where the wire hangs from (between letters), and the bulbs along each swag
+  const LIGHT_TOP = LETTER_TOP + 9 * LS + 3;                     // just under the letters' drop shadow
+  const anchors = [LEFT - 5, ...letterX.slice(1).map(x => x - 2), wordEnd + 4];
+  function wireY(x) {                                            // a sagging curve between neighbouring anchors
+    for (let a = 0; a < anchors.length - 1; a++) {
+      const x0 = anchors[a], x1 = anchors[a + 1];
+      if (x >= x0 && x <= x1) { const t = (x - x0) / (x1 - x0); return LIGHT_TOP + Math.round(Math.sin(Math.PI * t) * 4); }
+    }
+    return LIGHT_TOP;
+  }
+  const bulbXs = []; for (let a = 0; a < anchors.length - 1; a++) { const x0 = anchors[a], x1 = anchors[a + 1]; bulbXs.push(Math.round(x0 + (x1 - x0) * 0.3), Math.round(x0 + (x1 - x0) * 0.72)); }
+  function drawXmas(P, withPhage) {
+    const { px } = P;
+    // snow: for every ink pixel with no ink above it, pile snow on top
+    WORD.split("").forEach((ch, k) => {
+      if (withPhage && k === E_IDX && !eState.show) return;      // the vanished E takes its snow with it
+      const rows = GLYPHS[ch], x0 = letterX[k];
+      rows.forEach((row, ry) => [...row].forEach((c, rx) => {
+        if (c !== "#" || (ry > 0 && rows[ry - 1][rx] === "#")) return;
+        const top = ry === 0, i = k * 10 + rx;
+        for (let a = 0; a < LS; a++) {
+          const x = x0 + rx * LS + a, y = LETTER_TOP + ry * LS;
+          px(x, y - 1, SNOW.mid);                                // a thin line of snow on every ledge
+          if (top) { px(x, y, SNOW.shade); }                     // on the tops, the drift's underside sits on the letter
+          if (top) { px(x, y - 2, SNOW.hi); if (lump(i, a) < 3) px(x, y - 3, SNOW.hi); if (lump(i, a) === 0) px(x, y - 4, SNOW.hi); }
+        }
+        // a little overhang off the ends of each top, like snow on a ledge
+        if (top && (rx === 0 || row[rx - 1] !== "#")) { px(x0 + rx * LS - 1, LETTER_TOP + ry * LS - 1, SNOW.mid); px(x0 + rx * LS - 1, LETTER_TOP + ry * LS, SNOW.shade); }
+        if (top && (rx === row.length - 1 || row[rx + 1] !== "#")) { px(x0 + rx * LS + LS, LETTER_TOP + ry * LS - 1, SNOW.mid); px(x0 + rx * LS + LS, LETTER_TOP + ry * LS, SNOW.shade); }
+      }));
+    });
+    // lights: the wire, then a bulb on a socket at each spot along it
+    for (let x = anchors[0]; x <= anchors[anchors.length - 1]; x++) px(x, wireY(x), WIRE);
+    anchors.forEach(x => { px(x, LIGHT_TOP - 1, WIRE); });       // little hooks where the wire is tied up
+    bulbXs.forEach((x, n) => {
+      const y = wireY(x) + 1, c = BULBS[n % BULBS.length];
+      px(x, y, SOCKET);
+      px(x - 1, y + 1, c); px(x, y + 1, c); px(x + 1, y + 1, c);
+      px(x - 1, y + 2, c); px(x, y + 2, c); px(x + 1, y + 2, c);
+      px(x, y + 3, c);
+      px(x - 1, y + 1, "#FFFFFF");                               // a glint
+    });
   }
 
   // Small logo for the game screen's top bar: the letters only, cropped from a full-size drawing
   function drawMiniLogo() {
     const mini = $("miniLogo"); if (!mini) return;
-    const off = document.createElement("canvas"); off.width = 168; off.height = 40;
+    const off = document.createElement("canvas"); off.width = logoCv.width; off.height = logoCv.height;
     drawLogo(makePainter(off), false);
     const g = mini.getContext("2d"); g.clearRect(0, 0, mini.width, mini.height);
-    g.drawImage(off, LEFT - 2, LETTER_TOP - 1, mini.width, mini.height, 0, 0, mini.width, mini.height);
+    g.drawImage(off, LEFT - 2, LETTER_TOP - MINI.y, mini.width, mini.height, 0, 0, mini.width, mini.height);
   }
 
   // ---------- SCENE: blood agar plate with a quadrant streak of Staph aureus ----------
@@ -759,8 +805,50 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
     }
     raf = requestAnimationFrame(loop);
   }
-  function startScene() { if (reduce) { drawStill(); return; } if (!raf) raf = requestAnimationFrame(loop); }
-  function stopScene() { if (raf) cancelAnimationFrame(raf); raf = null; }
+  function startScene() { if (reduce) { drawStill(); return; } startSnow(); if (!raf) raf = requestAnimationFrame(loop); }
+  function stopScene() { stopSnow(); if (raf) cancelAnimationFrame(raf); raf = null; }
+
+  // ---------- SNOWFALL (Christmas, title screen only) ----------
+  // Chunky pixel flakes on a low-resolution canvas over the whole window. Each flake drifts down with a little
+  // side-to-side sway; the big ones fall faster, like they're closer. Off with reduced motion.
+  const snowCv = $("snow"), SNOW_PX = 3;
+  let flakes = [], snowRaf = null, snowLast = 0;
+  function sizeSnow() {
+    if (!snowCv) return;
+    snowCv.width = Math.ceil(innerWidth / SNOW_PX); snowCv.height = Math.ceil(innerHeight / SNOW_PX);
+    const want = Math.min(220, Math.round(snowCv.width * snowCv.height / 260));
+    while (flakes.length < want) flakes.push(newFlake(true));
+    flakes.length = want;
+  }
+  function newFlake(anywhere) {
+    const big = Math.random() < 0.22;
+    return { x: Math.random() * (snowCv.width + 20) - 10, y: anywhere ? Math.random() * snowCv.height : -3 - Math.random() * 20,
+             s: big ? 2 : 1, v: big ? 0.35 + Math.random() * 0.25 : 0.16 + Math.random() * 0.18, ph: Math.random() * 6.28, sw: 0.4 + Math.random() * 0.8, a: big ? 0.95 : 0.75 };
+  }
+  function snowFrame(tm) {
+    snowRaf = requestAnimationFrame(snowFrame);
+    if (tm - snowLast < 33) return; snowLast = tm;
+    const g = snowCv.getContext("2d"), t = tm / 1000;
+    g.clearRect(0, 0, snowCv.width, snowCv.height);
+    flakes.forEach((f, i) => {
+      f.y += f.v; f.x += Math.sin(t * f.sw + f.ph) * 0.18;
+      if (f.y > snowCv.height + 2) flakes[i] = f = newFlake(false);
+      g.globalAlpha = f.a; g.fillStyle = "#FFFFFF";
+      const x = Math.round(f.x), y = Math.round(f.y);
+      if (f.s === 1) g.fillRect(x, y, 1, 1);
+      else { g.fillRect(x, y - 1, 1, 3); g.fillRect(x - 1, y, 3, 1); }   // big flakes are little pixel crosses
+    });
+    g.globalAlpha = 1;
+  }
+  function startSnow() {
+    if (!CHRISTMAS || reduce || !snowCv || snowRaf) return;
+    snowCv.hidden = false; sizeSnow(); snowRaf = requestAnimationFrame(snowFrame);
+  }
+  function stopSnow() {
+    if (snowRaf) cancelAnimationFrame(snowRaf); snowRaf = null;
+    if (snowCv) { snowCv.hidden = true; snowCv.getContext("2d").clearRect(0, 0, snowCv.width, snowCv.height); }
+  }
+  window.addEventListener("resize", () => { if (snowRaf) sizeSnow(); });
   const force = what => {
     swimmer.on = false; Object.assign(eState, { show: true, dna: 0 });
     Object.assign(phage, { on: true, mode: "cling", x: CLING.x, y: CLING.y, tail: 4, empty: false, legs: 0 });
@@ -1214,7 +1302,7 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
       <div class="case-art" hidden></div>
       <div class="summary"></div>
       <table class="chart"><tbody></tbody></table>
-      <div class="share"><pre id="shareText"></pre><button class="btn-main" id="copyBtn" type="button">Copy result</button></div>`;
+      <div class="share"><pre id="shareText"></pre><button class="btn-main" id="copyBtn" type="button">Copy result</button><button class="btn-ghost" id="statsBtnReveal" type="button">Stats</button></div>`;
     const dx = reveal.querySelector(".dx"); dx.textContent = answer.n;
     const sm = document.createElement("small"); sm.textContent = `${answer.type} · ${answer.group}`; dx.appendChild(sm);
     // the case's end animation: an art(host, helpers) function in its case file, drawn into this box
@@ -1255,6 +1343,7 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
     });
     reveal.querySelector(".chart").hidden = !anyRow;
     const pre = reveal.querySelector("#shareText"); pre.textContent = shareText();
+    reveal.querySelector("#statsBtnReveal").addEventListener("click", () => window.micrerdleShowStats?.());
     // Phones: open the share sheet (Messages, Instagram, etc.), like Wordle. Computers: copy to the clipboard.
     const btn = reveal.querySelector("#copyBtn");
     const phone = !!navigator.share && window.matchMedia && matchMedia("(pointer: coarse)").matches;
@@ -1269,7 +1358,7 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
   }
 
   // ---------- Title screen <-> game <-> archive ----------
-  const titleEl = $("titleScreen"), gameEl = $("game"), archiveEl = $("archiveScreen"), playBtn = $("playBtn");
+  const titleEl = $("titleScreen"), gameEl = $("game"), archiveEl = $("archiveScreen"), statsEl = $("statsScreen"), playBtn = $("playBtn");
   $("caseLine").textContent = HAS_TODAY ? `Case #${CASES[TODAY].number} · ${fmtDate(caseDate(TODAY), true)}` : "New cases coming soon";
   const metaFor = i => `Case ${CASES[i].number} · ${fmtDate(caseDate(i), false)}` + (i === TODAY && HAS_TODAY ? "" : " · Archive");
   $("caseMeta").textContent = metaFor(TODAY);
@@ -1285,17 +1374,17 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
     $("caseMeta").textContent = metaFor(i);
   }
   function enterGame() {
-    titleEl.hidden = true; archiveEl.hidden = true; gameEl.hidden = false; window.micrerdleTitle?.stopScene(); window.scrollTo(0, 0);
+    titleEl.hidden = true; archiveEl.hidden = true; statsEl.hidden = true; gameEl.hidden = false; window.micrerdleTitle?.stopScene(); window.scrollTo(0, 0);
     render();
     if (state.status === "playing") input.focus({ preventScroll: true });
   }
   function showTitle(fromArchive) {
     if (fromArchive !== true) window.micrerdleMusic?.toTitle();   // coming back from the archive, the title music is still playing
-    gameEl.hidden = true; archiveEl.hidden = true; titleEl.hidden = false; paintPlay(); window.scrollTo(0, 0); window.micrerdleTitle?.startScene();
+    gameEl.hidden = true; archiveEl.hidden = true; statsEl.hidden = true; titleEl.hidden = false; paintPlay(); window.scrollTo(0, 0); window.micrerdleTitle?.startScene();
   }
   function showArchive() {
     const fromGame = !gameEl.hidden;
-    titleEl.hidden = true; gameEl.hidden = true; archiveEl.hidden = false; window.micrerdleTitle?.stopScene(); window.scrollTo(0, 0);
+    titleEl.hidden = true; gameEl.hidden = true; statsEl.hidden = true; archiveEl.hidden = false; window.micrerdleTitle?.stopScene(); window.scrollTo(0, 0);
     if (fromGame) window.micrerdleMusic?.toTitle();
     const list = $("archiveList"); list.innerHTML = "";
     const last = Math.min(Math.max(RAW_TODAY, 0), CASES.length - 1);   // newest first; future cases stay hidden
@@ -1324,6 +1413,56 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
   $("archiveBtn").addEventListener("click", showArchive);
   $("archiveBtnGame").addEventListener("click", showArchive);
   $("archiveBack").addEventListener("click", () => showTitle(true));
+
+  // ---------- Stats: worked out from the results saved on this device ----------
+  function computeStats() {
+    const last = Math.min(Math.max(RAW_TODAY, 0), CASES.length - 1);
+    const st = CASES.slice(0, last + 1).map(stateFor);
+    let played = 0, wins = 0, run = 0, best = 0;
+    const dist = {};
+    st.forEach(s => {
+      if (s.status === "won") { played++; wins++; run++; best = Math.max(best, run); dist[s.revealed] = (dist[s.revealed] || 0) + 1; }
+      else if (s.status === "lost") { played++; run = 0; dist.X = (dist.X || 0) + 1; }
+      else run = 0;
+    });
+    // current streak: back from today (an unfinished today doesn't break it yet)
+    let cur = 0, i = last;
+    if (st[i] && st[i].status === "playing") i--;
+    for (; i >= 0 && st[i].status === "won"; i--) cur++;
+    const today = st[last] && st[last].status !== "playing" ? (st[last].status === "won" ? st[last].revealed : "X") : null;
+    return { played, wins, pct: played ? Math.round(wins / played * 100) : 0, cur, best, dist, today };
+  }
+  let statsFrom = "title";
+  function showStats() {
+    statsFrom = gameEl.hidden ? "title" : "game";
+    titleEl.hidden = true; gameEl.hidden = true; archiveEl.hidden = true; statsEl.hidden = false; window.micrerdleTitle?.stopScene(); window.scrollTo(0, 0);
+    const s = computeStats();
+    $("statGrid").innerHTML = "";
+    [[s.played, "Played"], [s.pct + "%", "Solved"], [s.cur, "Current streak"], [s.best, "Best streak"]].forEach(([n, l]) => {
+      const d = document.createElement("div"); d.className = "stat-box";
+      d.innerHTML = `<span class="stat-num"></span><span class="stat-lbl"></span>`;
+      d.querySelector(".stat-num").textContent = n; d.querySelector(".stat-lbl").textContent = l;
+      $("statGrid").appendChild(d);
+    });
+    const rows = Math.max(...CASES.map(c => c.hints.length)), keys = [...Array(rows).keys()].map(k => k + 1).concat(["X"]);
+    const top = Math.max(1, ...keys.map(k => s.dist[k] || 0));
+    $("statDist").innerHTML = "";
+    keys.forEach(k => {
+      const n = s.dist[k] || 0, li = document.createElement("li");
+      li.innerHTML = `<span class="d-n"></span><span class="d-bar"></span>`;
+      li.querySelector(".d-n").textContent = k;
+      const bar = li.querySelector(".d-bar");
+      bar.textContent = n; bar.style.width = `max(24px, ${Math.round(n / top * 100)}%)`;
+      if (k !== "X" && n) bar.classList.add("won");
+      if (String(k) === String(s.today)) bar.classList.add("now");
+      $("statDist").appendChild(li);
+    });
+    $("statsBack").focus({ preventScroll: true });
+  }
+  $("statsBtn").addEventListener("click", showStats);
+  $("statsBtnGame").addEventListener("click", showStats);
+  $("statsBack").addEventListener("click", () => { if (statsFrom === "game") enterGame(); else showTitle(true); });
+  window.micrerdleShowStats = showStats;
   paintPlay();
 
   // For testing in the browser console: micrerdleSearch("staf aureus")
@@ -1366,7 +1505,7 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
   }
 
   const titleEl = $("titleScreen"), scopeEl = $("scope"), archiveEl = $("archiveScreen");
-  const onTitleSide = () => !titleEl.hidden || !archiveEl.hidden;   // the title and the archive share the title music
+  const onTitleSide = () => !titleEl.hidden || !archiveEl.hidden;   // the title and the archive share the title music (the stats screen keeps whatever is playing)
   const musicBtns = [$("musicBtn"), $("musicBtnGame")].filter(Boolean);
   let ctx = null, buf = null, stingBuf = null, correctBuf = null, decoding = false; const waiting = [];
   let gain = null, voices = [], info = null, nextAt = 0, timer = null;   // the song: its volume, the copies playing, when bar 1 was
