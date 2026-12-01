@@ -584,11 +584,19 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
     g.drawImage(off, LEFT - 2, LETTER_TOP - MINI.y, mini.width, mini.height, 0, 0, mini.width, mini.height);
   }
 
-  // ---------- SCENE: blood agar plate with a quadrant streak of Staph aureus ----------
+  // ---------- SCENE: a blood agar plate set up as a CAMP test ----------
+  // Like the classic photo: one thick Staph aureus streak straight across the middle, and a thin test streak
+  // running at right angles to it from the top and from the bottom, stopping just short of the Staph.
+  // Where the two kinds of hemolysis meet, the agar clears in an arrowhead shape (base on the Staph, point
+  // along the test streak). The test colonies are small and gray-white with a blue-green glint.
   const D = { cx: 96, cy: 48, R: 44 };
   const COL = {
     agar: "#C4212C", agarDeep: "#A8182A", agarLight: "#D9363C", beta: "#D53A40",
-    col: "#F3E6D8", colShade: "#D6C0AE", colHi: "#FFFFFF", confluent: "#EADBCF", confluentEdge: "#CDB6A6",
+    faint: "#B61C2A",                                    // the test streak's faint, narrow hemolysis
+    arrow: "#7E1020", arrowEdge: "#951628",              // the arrowheads: cleared agar looks dark against the light
+    staph: "#F4E9D2", staphShade: "#DCCDB0", staphHi: "#FFFFFF", staphBeta: "#B51B29",
+    col: "#E8ECEA", colShade: "#C9D2D0", colHi: "#FFFFFF",
+    sheen: "#7FD8C8", sheen2: "#4FB8B0",                 // blue-green sheen
     rim: "#FFF4FB", rimInner: "#E9C9DE",
     pro: "#6A0F4A", proLight: "#F7D3EC", proDark: "#2E0821",
     giardia: "#8E2C7A"
@@ -596,31 +604,20 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
   const dist = (x, y) => Math.hypot(x - D.cx, y - D.cy);
   const inDish = (x, y) => dist(x, y) <= D.R - 4;
 
-  const sweeps = [];
-  for (let k = 0; k < 5; k++) {
-    const y = D.cy + 14 + k * 5.5;
-    sweeps.push({ x0: D.cx - 6 + (k % 2) * 4 + k, x1: D.cx + 40 - k * 2, y0: y, y1: y - 7 + k, w: 1, bow: 1.5 + rnd() * 1.5 });
-  }
-  const beadLines = [];
-  for (let k = 0; k < 4; k++) beadLines.push({ x0: D.cx - 18, y0: D.cy + 1 + k * 3.2, x1: D.cx + 38, y1: D.cy - 6 + k * 3.2 });
-  for (let k = 0; k < 5; k++) beadLines.push({ x0: D.cx - 34 + k * 5.5, y0: D.cy + 30 - k * 2, x1: D.cx - 31 + k * 6.5, y1: D.cy - 30 + k * 3 });
-  const beads = [];
-  beadLines.forEach(l => {
-    const n = Math.round(Math.hypot(l.x1 - l.x0, l.y1 - l.y0) / 1.6);
-    for (let i = 0; i <= n; i++) {
-      const t = i / n;
-      const x = l.x0 + (l.x1 - l.x0) * t + (rnd() - 0.5) * 1.6, y = l.y0 + (l.y1 - l.y0) * t + (rnd() - 0.5) * 1.6;
-      if (inDish(x, y) && rnd() < 0.85) beads.push({ x, y, ph: rnd() * 6.28 });
-    }
-  });
+  const STAPH_Y = 48, STAPH_H = 2;                       // the Staph streak: rows STAPH_Y-2 .. STAPH_Y+2
+  const TEST_X = 100, GAP = 4;                           // the test streak, and how far short of the Staph it stops
+  const ARROW = { base: 12, len: 17 };                    // half-width of the arrowhead's base, and its length
+  const staph = [];
+  for (let x = 50; x < 142; x++) if (inDish(x, STAPH_Y)) staph.push({ x, ph: rnd() * 6.28, wob: Math.round(Math.sin(x * 0.11) * 0.9 + Math.sin(x * 0.37) * 0.4) });   // a gentle hand-drawn wave
+  const test = [];                                       // the test streak, top half and bottom half
+  for (let y = 6; y <= STAPH_Y - STAPH_H - 1 - GAP; y++) if (inDish(TEST_X, y)) test.push({ y, ph: rnd() * 6.28, sp: 0.4 + rnd() * 0.5 });
+  for (let y = STAPH_Y + STAPH_H + 1 + GAP; y < 92; y++) if (inDish(TEST_X, y)) test.push({ y, ph: rnd() * 6.28, sp: 0.4 + rnd() * 0.5 });
+  // a few isolated colonies off to the side (the play transition dives into one of the bigger ones)
   const isolated = [];
-  const centers = [[22, -32], [12, -28], [30, -24], [6, -16], [18, -14], [32, -10], [-2, -26], [26, -36], [8, -38], [36, -18], [-6, -12], [14, -6], [2, -34], [24, -20], [10, -22], [-4, -20], [28, -4], [20, -8], [34, -26]];
+  const centers = [[-30, -18], [-34, 22], [-22, 30], [28, -26], [30, 24]];
   centers.forEach(([cx, cy]) => {
-    const n = 1 + Math.floor(rnd() * 3.5);
-    for (let i = 0; i < n; i++) {
-      const x = D.cx + cx + (i ? (rnd() - 0.5) * 6 : 0), y = D.cy + cy + (i ? (rnd() - 0.5) * 6 : 0);
-      if (dist(x, y) < D.R - 6 && !isolated.some(c => Math.hypot(c.x - x, c.y - y) < 3.2)) isolated.push({ x, y, r: rnd() < 0.75 ? 1 : 2, ph: rnd() * 6.28, sp: 0.4 + rnd() * 0.5 });
-    }
+    const x = D.cx + cx + (rnd() - 0.5) * 3, y = D.cy + cy + (rnd() - 0.5) * 3;
+    if (dist(x, y) < D.R - 6) isolated.push({ x, y, r: rnd() < 0.4 ? 1 : 2, ph: rnd() * 6.28, sp: 0.4 + rnd() * 0.5 });
   });
   const agarDots = []; for (let i = 0; i < 60; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * (D.R - 5); agarDots.push([Math.round(D.cx + Math.cos(a) * r), Math.round(D.cy + Math.sin(a) * r)]); }
 
@@ -641,35 +638,49 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
     for (let a = 0; a < 6.283; a += 0.01) px(D.cx + 1 + Math.cos(a) * (D.R - 2), D.cy - 1 + Math.sin(a) * (D.R - 2), COL.rim);
   }
 
-  function colony(P, x, y, r, halo) {
+  // a Listeria colony: small, gray-white and translucent, with a blue-green glint that shimmers
+  function colony(P, x, y, r, halo, t, ph) {
     const { px } = P;
     x = Math.round(x); y = Math.round(y);
-    if (r === 1) {
-      if (halo) { for (let dy = -1; dy <= 2; dy++) for (let dx = -1; dx <= 2; dx++) if (!((dx === -1 || dx === 2) && (dy === -1 || dy === 2))) px(x + dx, y + dy, COL.beta); return; }
-      px(x, y, COL.colHi); px(x + 1, y, COL.col); px(x, y + 1, COL.col); px(x + 1, y + 1, COL.colShade); return;
+    const glint = Math.sin(t * 1.7 + ph) > 0.2 ? COL.sheen : COL.sheen2;
+    if (halo) {                                          // only a faint, narrow ring of hemolysis
+      const h = r === 1 ? 1 : 2;
+      for (let dy = -h; dy <= h + 1; dy++) for (let dx = -h; dx <= h + 1; dx++) if (dx * dx + dy * dy <= (h + 1) * (h + 1)) px(x + dx, y + dy, COL.faint);
+      return;
     }
-    if (halo) { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (dx * dx + dy * dy <= 10) px(x + dx, y + dy, COL.beta); return; }
+    if (r === 1) { px(x, y, COL.col); px(x + 1, y, COL.col); px(x, y + 1, COL.colShade); px(x + 1, y + 1, glint); return; }
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (dx * dx + dy * dy <= 5) px(x + dx, y + dy, (dx + dy > 1) ? COL.colShade : COL.col);
-    px(x - 1, y - 1, COL.colHi);
+    px(x - 1, y - 1, COL.colHi); px(x + 1, y, glint); px(x, y + 1, glint);
   }
 
   function drawStaph(P, t) {
     const { px } = P, s = scatter;
     const wig = (ph, sp) => Math.round(Math.sin(t * sp + ph) * (0.55 + s * 1.4));
-    isolated.forEach(c => colony(P, c.x + wig(c.ph, c.sp), c.y + wig(c.ph + 2, c.sp * 0.8), c.r, true));
-    sweeps.forEach((sw, k) => {
-      const n = Math.round(sw.x1 - sw.x0);
-      for (let i = 0; i <= n; i++) {
-        const x = sw.x0 + i, y = sw.y0 + (sw.y1 - sw.y0) * (i / n) - Math.sin(Math.PI * i / n) * sw.bow;
-        const edge = Math.round(Math.sin(i * 0.35 + k * 2 + t * 0.6) * 0.6);
-        for (let dy = -sw.w + edge; dy <= sw.w; dy++) {
-          if (!inDish(x, y + dy)) continue;
-          px(x, y + dy, dy === sw.w ? COL.confluentEdge : COL.confluent);
-        }
+    // 1) hemolysis under everything: the arrowheads, the Staph's narrow zone, the test streak's faint ring
+    const grow = 0.85 + 0.15 * Math.sin(t * 0.8);                     // the arrowheads breathe a little
+    [-1, 1].forEach(dir => {                                          // above (-1) and below (+1) the Staph
+      const baseY = STAPH_Y + dir * (STAPH_H + 1);
+      const len = Math.round(ARROW.len * grow);
+      for (let k = 0; k <= len; k++) {
+        const half = Math.round(ARROW.base * (1 - k / len));
+        const y = baseY + dir * k;
+        for (let dx = -half; dx <= half; dx++) if (inDish(TEST_X + dx, y)) px(TEST_X + dx, y, Math.abs(dx) === half ? COL.arrowEdge : COL.arrow);
       }
     });
-    beads.forEach((b, i) => { const x = b.x + wig(b.ph, 0.5), y = b.y + wig(b.ph + 1, 0.4); px(x, y, COL.col); if (i % 3 === 0) px(x, y + 1, COL.colShade); });
-    isolated.forEach(c => colony(P, c.x + wig(c.ph, c.sp), c.y + wig(c.ph + 2, c.sp * 0.8), c.r, false));
+    staph.forEach(c => { px(c.x, STAPH_Y - STAPH_H - 1 + c.wob, COL.staphBeta); px(c.x, STAPH_Y + STAPH_H + 1 + c.wob, COL.staphBeta); });
+    test.forEach(c => { px(TEST_X - 2, c.y, COL.faint); px(TEST_X + 2, c.y, COL.faint); });
+    isolated.forEach(c => colony(P, c.x + wig(c.ph, c.sp), c.y + wig(c.ph + 2, c.sp * 0.8), c.r, true, t, c.ph));
+    // 2) the colonies on top: the thick creamy Staph streak, the thin test streak, the isolated colonies
+    staph.forEach(c => {
+      const y0 = STAPH_Y + c.wob;
+      for (let dy = -STAPH_H; dy <= STAPH_H; dy++) px(c.x, y0 + dy, dy === STAPH_H ? COL.staphShade : dy === -STAPH_H + 1 && c.x % 5 === 0 ? COL.staphHi : COL.staph);
+    });
+    test.forEach((c, i) => {
+      const x = TEST_X + wig(c.ph, c.sp) * 0;
+      px(x - 1, c.y, COL.col); px(x, c.y, COL.col); px(x + 1, c.y, COL.colShade);
+      if (i % 4 === 0) px(x, c.y, Math.sin(t * 1.7 + c.ph) > 0.2 ? COL.sheen : COL.sheen2);
+    });
+    isolated.forEach(c => colony(P, c.x + wig(c.ph, c.sp), c.y + wig(c.ph + 2, c.sp * 0.8), c.r, false, t, c.ph));
     for (let a = 3.5; a < 4.4; a += 0.03) { px(D.cx + Math.cos(a) * (D.R - 6), D.cy + Math.sin(a) * (D.R - 6), COL.colHi); }
     for (let a = 3.7; a < 4.1; a += 0.04) { px(D.cx + Math.cos(a) * (D.R - 9), D.cy + Math.sin(a) * (D.R - 9), COL.rim); }
   }
@@ -855,8 +866,9 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
     next = what === "phage" ? "trip" : "swim"; waitFor = 0; startStage("cling", performance.now() / 1000);
   };
   // ---------- PLAY TRANSITION: zoom into a colony, Gram stain it under the microscope ----------
-  // Every play: the camera dives into one Staph colony on the plate, the microscope field irises open,
-  // crystal violet sweeps across, and grape-like clusters of Gram-positive cocci appear. Tap or press a key to skip.
+  // Every play: the camera dives into one Listeria colony on the plate, the microscope field irises open,
+  // crystal violet sweeps across, and short Gram-positive rods appear (singles, V-shaped pairs, short chains).
+  // Tap or press a key to skip.
   function playIntro(reveal) {
     if (reduce) { reveal(); return; }
     const ov = $("scope"), cvs = $("scopeCanvas"), cap = $("scopeCap");
@@ -870,7 +882,7 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
     const SC = {
       dark: tok("--scope-dark"), page: tok("--bg"),
       field: "#F7E6F0", fieldEdge: "#E9CFDF", smudge: "#F1D3E4",
-      raw: "#DCCFD6", rawShade: "#C9BAC3",                       // unstained cocci: pale, barely there
+      raw: "#DCCFD6", rawShade: "#C9BAC3",                       // unstained rods: pale, barely there
       cv: "#4B1E8C", cvHi: "#7B52C2", cvShade: "#2E0F5C"          // crystal violet: Gram-positive purple
     };
 
@@ -883,33 +895,22 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
     const s1 = Math.min(W, H) / 7;                                // fully zoomed: the colony fills most of the screen
     const start = { x: (rect.left / PX) + target.x * s0, y: (rect.top / PX) + target.y * s0 };
 
-    // grape-like clusters of cocci, packed by letting each new coccus stick to one already there
-    const r = 2, clusters = [];
+    // short rods, scattered like a real Listeria smear: singles, V-shaped pairs, short chains and little palisades
+    const clusters = [];
     const inField = (x, y, m) => Math.hypot(x - cx, y - cy) < R - m;
-    for (let k = 0, tries = 0; k < 11 && tries < 200; tries++) {
-      const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * R * 0.72;
-      const ccx = cx + Math.cos(a) * d, ccy = cy + Math.sin(a) * d;
-      if (clusters.some(c => Math.hypot(c.x - ccx, c.y - ccy) < 26)) continue;
-      const cocci = [{ x: 0, y: 0 }], n = 6 + Math.floor(Math.random() * 9);
-      for (let t2 = 0; cocci.length < n && t2 < 60; t2++) {
-        // try a dozen spots touching the bunch and keep the one closest to its middle, so it packs like grapes
-        let best = null;
-        for (let k2 = 0; k2 < 12; k2++) {
-          const base = cocci[Math.floor(Math.random() * cocci.length)], ang = Math.random() * Math.PI * 2;
-          const nx = base.x + Math.cos(ang) * (2 * r + 0.6), ny = base.y + Math.sin(ang) * (2 * r + 0.6);
-          if (!cocci.every(c => Math.hypot(c.x - nx, c.y - ny) >= 2 * r + 0.4) || !inField(ccx + nx, ccy + ny, 4)) continue;
-          const d2 = Math.hypot(nx, ny) + Math.random() * 1.5;
-          if (!best || d2 < best.d) best = { x: nx, y: ny, d: d2 };
-        }
-        if (best) cocci.push({ x: best.x, y: best.y });
-      }
-      clusters.push({ x: ccx, y: ccy, cocci, ph: Math.random() * 6.28 }); k++;
-    }
-    // a few loose singles and pairs between the clusters
-    for (let i = 0; i < 7; i++) {
-      const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * R * 0.8;
-      const pair = Math.random() < 0.5;
-      clusters.push({ x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, cocci: pair ? [{ x: 0, y: 0 }, { x: 2 * r + 0.6, y: 0 }] : [{ x: 0, y: 0 }], ph: Math.random() * 6.28 });
+    const L = 4;                                                  // rod length, in overlay pixels
+    for (let k = 0, tries = 0; k < 44 && tries < 500; tries++) {
+      const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * R * 0.8;
+      const gx = cx + Math.cos(a) * d, gy = cy + Math.sin(a) * d;
+      if (clusters.some(c => Math.hypot(c.x - gx, c.y - gy) < 11)) continue;
+      const ang = Math.random() * Math.PI, kind = Math.random(), rods = [];
+      const dir = (t) => ({ dx: Math.cos(t) * L, dy: Math.sin(t) * L });
+      if (kind < 0.35) rods.push({ x: 0, y: 0, a: ang });                                            // single
+      else if (kind < 0.65) { rods.push({ x: 0, y: 0, a: ang }); const v = dir(ang); rods.push({ x: v.dx, y: v.dy, a: ang + 0.7 }); }   // V-shaped pair
+      else if (kind < 0.85) { for (let i = 0; i < 3; i++) { const v = dir(ang); rods.push({ x: v.dx * i * 1.08, y: v.dy * i * 1.08, a: ang + (Math.random() - 0.5) * 0.25 }); } }   // short chain
+      else { for (let i = 0; i < 3; i++) rods.push({ x: -Math.sin(ang) * 3 * i, y: Math.cos(ang) * 3 * i, a: ang }); }   // palisade
+      if (!rods.every(r => inField(gx + r.x, gy + r.y, 10))) continue;
+      clusters.push({ x: gx, y: gy, rods, ph: Math.random() * 6.28 }); k++;
     }
     const smudges = []; for (let i = 0; i < 6; i++) { const a = Math.random() * 6.28, d = Math.random() * R * 0.75; smudges.push({ x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, rx: 6 + Math.random() * 8, ry: 3 + Math.random() * 4 }); }
 
@@ -920,14 +921,14 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
     let raf = null, t0 = performance.now(), revealed = false, done = false;
     ov.hidden = false; stopScene();
 
-    const coccus = (x, y, stained) => {
-      x = Math.round(x); y = Math.round(y);
-      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-        if (dx * dx + dy * dy > r * r + 1) continue;
-        let c = stained ? (dx + dy >= 2 ? SC.cvShade : SC.cv) : (dx + dy >= 2 ? SC.rawShade : SC.raw);
-        if (stained && dx === -1 && dy === -1) c = SC.cvHi;
-        g.fillStyle = c; g.fillRect(x + dx, y + dy, 1, 1);
+    const rod = (x, y, a, stained) => {                          // a short, round-ended rod, 2 px thick
+      const ux = Math.cos(a), uy = Math.sin(a);
+      for (let s = 0; s <= L; s += 0.5) {
+        const px0 = Math.round(x + ux * s), py0 = Math.round(y + uy * s);
+        g.fillStyle = stained ? SC.cv : SC.raw; g.fillRect(px0, py0, 2, 2);
+        g.fillStyle = stained ? SC.cvShade : SC.rawShade; g.fillRect(px0 + 1, py0 + 1, 1, 1);
       }
+      if (stained) { g.fillStyle = SC.cvHi; g.fillRect(Math.round(x + ux * 2), Math.round(y + uy * 2), 1, 1); }
     };
 
     function frame(now) {
@@ -958,14 +959,14 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
       const sweep = cx - R + 2 * R * clamp((t - T.stain) / (T.stained - T.stain));
       clusters.forEach(cl => {
         const jx = Math.sin(t / 420 + cl.ph) * 0.8, jy = Math.cos(t / 510 + cl.ph) * 0.8;
-        cl.cocci.forEach(c => { const x = cl.x + c.x + jx, y = cl.y + c.y + jy; coccus(x, y, t >= T.stained || x < sweep); });
+        cl.rods.forEach(c => { const x = cl.x + c.x + jx, y = cl.y + c.y + jy; rod(x, y, c.a, t >= T.stained || x < sweep); });
       });
       if (t >= T.stain && t < T.stained) { g.fillStyle = SC.cvHi; g.fillRect(Math.round(sweep), cy - R, 1, R * 2); }
       // soft darker rim, like the edge of a real field of view
       if (rr > 2) { g.strokeStyle = SC.fieldEdge; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, rr - 1, 0, Math.PI * 2); g.stroke(); }
       g.restore();
 
-      cap.textContent = t < T.stain ? "Gram staining…" : t < T.stained ? "Adding crystal violet…" : "Gram-positive cocci in clusters";
+      cap.textContent = t < T.stain ? "Gram staining…" : t < T.stained ? "Adding crystal violet…" : "Gram-positive rods";
       if (t >= T.hold && !revealed) slideOut();
       if (!done) raf = requestAnimationFrame(frame);
     }
