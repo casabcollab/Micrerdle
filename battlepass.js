@@ -7,9 +7,7 @@ const BATTLEPASS = {
   season: "Season 1: Winter Wonderland",
   perks: [
     "Exclusive \"Attending\" skin",
-    "Unlimited UWorld resets",
-    "Bottomless hospital cafeteria coffee",
-    "Skip one pimping question per rotation"
+    "Unlocks \"Locums\" Gamemode"
   ],
   price: "Only $327,000*",
   fine: "*Financed with federal loans at 8% interest. Payments begin 6 months after graduation.",
