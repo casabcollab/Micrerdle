@@ -13,7 +13,7 @@ const BATTLEPASS = {
   fine: "*Financed with federal loans at 8% interest. Payments begin 6 months after graduation.",
   buy: "Buy now",
   later: "Maybe after Step",
-  declined: "Payment declined. Try again after residency."
+  declined: "Really? Wow I didnt think that would work"
 };
 
 (function () {
