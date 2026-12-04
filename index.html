@@ -125,6 +125,12 @@ body {
 .game-ad .ad-sub { display: block; font-size: 11px; color: #FFFFFF; margin-top: 2px; }
 @media (max-width: 480px) { .play-btn { font-size: 12px; } }
 
+/* A case's banner (banner: "..." in the case file), shown above the hints */
+.case-banner { margin: 2px auto 4px; max-width: 360px; text-align: center; font-family: var(--font-pixel); font-size: 13px; line-height: 1.6;
+  text-transform: uppercase; color: var(--bg); background: var(--t-history); padding: 9px 14px 8px;
+  box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink), 6px 6px 0 0 var(--px-shadow); }
+.case-banner[hidden] { display: none; }
+
 /* ---------- Game screen (ported from Generdle, simplified) ---------- */
 .wrap { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -376,6 +382,8 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
     </div>
   </div>
 
+  <p class="case-banner" id="caseBanner" hidden></p>
+
   <aside class="game-ad" id="gameAd" hidden>
     <span class="ad-head">★ Bonus <em>Minigame</em> Inside! ★</span>
     <span class="ad-sub" id="gameAdSub">Solve the case to play it at the end</span>
@@ -429,8 +437,7 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
 <script src="cases/013-vibrio-cholerae.js"></script>
 <script src="cases/014-coccidioides-immitis.js"></script>
 <script src="cases/015-nocardia.js"></script>
-<script src="battlepass.js"></script>
-<script src="generdle-ad.js"></script>
+<script src="cases/016-variola-virus.js"></script>
 
 <script>
 // =====================================================================
@@ -1239,6 +1246,7 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
     $("meter").className = "meter" + (state.status === "won" ? " won" : state.status === "lost" ? " lost" : "");
     $("meterLabel").textContent = done ? "All hints shown" : `Hint ${state.revealed} of ${MAX}`;
     $("gameAd").hidden = !CASE.minigame;
+    $("caseBanner").hidden = !CASE.banner; $("caseBanner").textContent = CASE.banner || "";
     $("gameAdSub").textContent = done ? "Scroll down to the answer card to play" : "Solve the case to play it at the end";
 
     if (shown !== lastShown) { openHints.clear(); lastShown = shown; }   // a new hint folds the older ones
