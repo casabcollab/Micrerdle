@@ -236,6 +236,8 @@ button:focus-visible { outline: 3px solid var(--stain-soft); outline-offset: 2px
 .case-art .art-caption { margin: 0; text-align: center; font-family: var(--font-pixel-small); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .summary p { margin: 0; font-size: 16px; line-height: 1.55; }
 .summary p b { font-weight: 700; }
+.summary p a { color: var(--stain); text-decoration: underline; text-underline-offset: 3px; }
+.summary p a:hover { color: var(--ink); }
 .chart { width: 100%; border-collapse: collapse; font-family: var(--font-display); }
 .chart th, .chart td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 2px solid var(--line); }
 .chart tr:last-child th, .chart tr:last-child td { border-bottom: 0; }
@@ -441,6 +443,7 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
 <script src="cases/017-jc-virus.js"></script>
 <script src="cases/018-human-herpesvirus-8.js"></script>
 <script src="cases/019-hepatitis-b-virus.js"></script>
+<script src="cases/020-borrelia-burgdorferi.js"></script>
 
 <script>
 // =====================================================================
@@ -1329,11 +1332,14 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
       catch (e) { console.warn(`Micrerdle case ${CASE.number}: art failed`, e); artEl.hidden = true; }
     }
 
-    // Summary: blank-line-separated paragraphs, **bold** allowed
+    // Summary: blank-line-separated paragraphs, **bold** and [links](https://...) allowed
     const r = CASE.reveal || {};
     const sumEl = reveal.querySelector(".summary");
     (r.summary || "").split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).forEach(par => {
-      const pe = document.createElement("p"); pe.innerHTML = esc(par).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"); sumEl.appendChild(pe);
+      const pe = document.createElement("p");
+      pe.innerHTML = esc(par).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+        .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');   // [text](https://...) = a link
+      sumEl.appendChild(pe);
     });
     sumEl.hidden = !(r.summary || "").trim();
 
