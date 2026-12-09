@@ -131,6 +131,7 @@ MICRERDLE_CASES.push({
       requestAnimationFrame(frame);
     },
     summary:
+      "We all know someone who picked Sporothrix on reflex instead of reading the question stem. Don't be that guy.\n\n" +
       "Case 021 is **Mycobacterium marinum**, the **\"fish tank granuloma.\"** And the test question from hint 1? He picked **Sporothrix schenckii**, the rose gardener's fungus, whose nodules march up the arm in exactly the same way.\n\n" +
       "It's a **nontuberculous mycobacterium**: **acid-fast**, and it lives in **fresh and salt water** (aquariums, pools, fish). It gets in through a **scrape on the hand or arm**, then shows up weeks later as a **papule or nodule that can ulcerate**, often followed by more nodules spreading up the **lymphatics** (**sporotrichoid** spread). It prefers **cooler temperatures (30 to 32°C)**, so it stays in the **skin**, and it infects **healthy people**.\n\n" +
       "Diagnose with a **biopsy and culture** (granulomas, acid-fast bacilli; tell the lab, since it needs the cooler temperature to grow). Treat with **clarithromycin**, plus **ethambutol** (or rifampin) for deeper infections, usually for **months**.\n\n" +
