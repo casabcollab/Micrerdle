@@ -456,6 +456,7 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
 <script src="cases/030-norovirus.js"></script>
 <script src="cases/031-poliovirus.js"></script>
 <script src="cases/032-campylobacter-jejuni.js"></script>
+<script src="cases/033-mycobacterium-tuberculosis.js"></script>
 
 <script>
 // =====================================================================
@@ -1277,7 +1278,8 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
       const t = HINT_TYPES[h.type] || { label: h.type || "Hint", icon: ["##", "##"] };
       li.innerHTML = `<div class="hint-head"><span class="n">${i + 1}</span><span class="hint-tag"><span class="emo">${pixSvg(t.icon, 2)}</span><span class="lbl"></span></span></div><p></p>`;
       li.querySelector(".lbl").textContent = t.label;
-      li.querySelector("p").innerHTML = esc(h.text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");   // **like this** = bold
+      li.querySelector("p").innerHTML = esc(h.text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")   // **like this** = bold
+        .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');   // [text](https://...) = a link
       if (h.image) {                                       // optional picture: image: "cases/....png", alt: "...", credit: "Source: CDC"
         const fig = document.createElement("figure"), img = document.createElement("img");
         img.src = h.image; img.alt = h.alt || ""; img.loading = "lazy";
