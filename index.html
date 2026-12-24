@@ -295,6 +295,11 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
 .arch-stat.new { box-shadow: inset 0 0 0 2px var(--line); color: var(--muted); }
 .foot-btns { display: inline-flex; gap: 8px; flex-wrap: wrap; }
 .title-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+/* An update note on the title screen. Edit the text in the HTML, or delete the <aside> to remove it. */
+.update-note { max-width: 440px; margin: 0; text-align: left; background: var(--surface); padding: 12px 16px 13px;
+  font-family: var(--font-display); font-size: 14.5px; line-height: 1.5; color: var(--ink);
+  box-shadow: 0 -3px 0 0 var(--stain), 0 3px 0 0 var(--stain), -3px 0 0 0 var(--stain), 3px 0 0 0 var(--stain), 6px 6px 0 0 var(--px-shadow); }
+.update-note b { display: block; font-family: var(--font-pixel-small); font-weight: 400; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--stain); margin-bottom: 4px; }
 
 /* ---------- Stats ---------- */
 .stats { gap: 18px; }
@@ -325,6 +330,7 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
   <button class="play-btn" id="playBtn" type="button">Play today's round</button>
   <p class="case-line" id="caseLine">Case #001</p>
   <div class="title-btns"><button class="arch-btn" id="archiveBtn" type="button">Archive</button><button class="arch-btn" id="statsBtn" type="button">Stats</button></div>
+  <aside class="update-note"><b>An update on Micrerdle</b>As we get closer to Step 1, we're changing how we write the hints. From now on, they'll focus on Step 1–relevant facts over history. We hope this helps both us and everyone playing (thank you!) get ready for the exam.</aside>
   <details class="howto info">
     <summary>Click here for more info</summary>
     <p>Micrerdle is made by a team of med students. It's primarily a fun, Step 1–relevant study tool, although it can be used by students and providers in any field! The cases, hints and music were made by our team. Some of the art is original, and some is made with the help of generative AI.</p>
@@ -1701,8 +1707,7 @@ footer button.btn-ghost { padding: 6px 12px; font-size: 11px; }
 })();
 </script>
 
-<!-- Title-screen extras: the joke Battle Pass button, then the Generdle ad (delete a line to remove it) -->
-<script src="battlepass.js"></script>
+<!-- Title-screen extras: the Generdle ad (delete the line to remove it) -->
 <script src="generdle-ad.js"></script>
 
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "00deca6b5eeb44fbbf6e3472c4025700"}'></script><!-- End Cloudflare Web Analytics -->
